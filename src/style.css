@@ -1,0 +1,278 @@
+:root {
+  --rose-900: #1c0209;
+  --rose-800: #3d0616;
+  --rose-700: #6e0d2a;
+  --rose-500: #b3264d;
+  --blush: #f4a7b9;
+  --champagne: #fbe3c8;
+  --gold: #e8c27a;
+  --ink: #fff4e8;
+  --hint-top: 72%;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--rose-900);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+/* ---------- background ---------- */
+#bg {
+  position: absolute;
+  inset: -2px;
+  background:
+    radial-gradient(60% 38% at 50% 44%, rgba(255, 214, 196, 0.16), transparent 70%),
+    radial-gradient(120% 80% at 50% 40%, #9a1a3f 0%, #6a0c29 32%, #3a0517 62%, #1c0209 100%);
+}
+#bg::after { /* champagne highlights + vignette */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40% 22% at 22% 12%, rgba(251, 227, 200, 0.10), transparent 70%),
+    radial-gradient(45% 25% at 82% 88%, rgba(244, 167, 185, 0.10), transparent 70%),
+    radial-gradient(140% 100% at 50% 50%, transparent 55%, rgba(10, 0, 4, 0.55) 100%);
+}
+#bg .warm {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 3.2s ease;
+  background:
+    radial-gradient(70% 42% at 50% 45%, rgba(244, 167, 185, 0.30), transparent 72%),
+    radial-gradient(90% 60% at 50% 110%, rgba(232, 194, 122, 0.16), transparent 70%),
+    radial-gradient(60% 40% at 50% -10%, rgba(251, 227, 200, 0.14), transparent 70%);
+}
+body.revealed #bg .warm { opacity: 1; }
+
+#stage, #stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#veil {
+  position: absolute;
+  inset: 0;
+  background: #050002;
+  pointer-events: none;
+  opacity: 1;
+}
+body.intro #veil { opacity: 0; transition: opacity 2.8s cubic-bezier(.4, 0, .2, 1) .15s; }
+
+/* ---------- hint & tap target ---------- */
+#hint {
+  position: absolute;
+  left: 0; right: 0;
+  top: var(--hint-top);
+  margin: 0;
+  text-align: center;
+  font: 500 15px/1.2 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(251, 227, 200, 0.82);
+  text-shadow: 0 0 12px rgba(255, 120, 160, 0.5);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+  pointer-events: none;
+}
+#hint.show { opacity: 1; transform: none; animation: hintBreath 3.2s ease-in-out 1.2s infinite; }
+@keyframes hintBreath { 50% { opacity: 0.55; } }
+
+#tap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#tap[hidden] { display: none; }
+#tap:focus { outline: none; }
+
+/* ---------- final scene ---------- */
+#final {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px 9vh;
+  pointer-events: none;
+  text-align: center;
+}
+
+#name {
+  position: relative;
+  margin: 0;
+  font-family: "Great Vibes", "Snell Roundhand", cursive;
+  font-weight: 400;
+  font-size: clamp(84px, 25vw, 176px);
+  line-height: 1.15;
+  padding: 0 0.12em;
+  color: var(--ink);
+  white-space: nowrap;
+  visibility: hidden;
+}
+#name.write { visibility: visible; }
+#name .l {
+  display: inline-block;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(100deg, #000 44%, transparent 56%);
+          mask-image: linear-gradient(100deg, #000 44%, transparent 56%);
+  -webkit-mask-size: 270% 100%;
+          mask-size: 270% 100%;
+  -webkit-mask-position: 100% 0;
+          mask-position: 100% 0;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  padding: 0.25em 0.3em;
+  margin: -0.25em -0.3em;
+  text-shadow:
+    0 0 14px rgba(255, 196, 160, 0.55),
+    0 0 34px rgba(255, 110, 150, 0.45),
+    0 2px 10px rgba(60, 0, 18, 0.55);
+}
+#name.write .l {
+  animation: ink 1.5s cubic-bezier(.25, .7, .2, 1) forwards;
+  animation-delay: calc(var(--i) * 190ms);
+}
+@keyframes ink {
+  0%   { opacity: 0; -webkit-mask-position: 100% 0; mask-position: 100% 0; filter: blur(5px); color: #fff;
+         text-shadow: 0 0 10px #fff, 0 0 30px rgba(255, 220, 180, 0.95), 0 0 60px rgba(255, 120, 160, 0.9); }
+  12%  { opacity: 1; }
+  55%  { filter: blur(0); }
+  100% { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; filter: none; color: var(--ink);
+         text-shadow: 0 0 14px rgba(255, 196, 160, 0.55), 0 0 34px rgba(255, 110, 150, 0.45), 0 2px 10px rgba(60, 0, 18, 0.55); }
+}
+#name.done { animation: nameBreath 5.5s ease-in-out infinite; }
+#name.done .l { animation: none; opacity: 1; filter: none; -webkit-mask-image: none; mask-image: none; }
+@keyframes nameBreath { 50% { transform: scale(1.018); } }
+
+/* the "pen of light" that travels while the name is written */
+#name .pen {
+  position: absolute;
+  top: 54%;
+  left: 6%;
+  width: 18px; height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 230, 190, 0.9) 25%, rgba(255, 140, 170, 0.35) 55%, transparent 72%);
+  box-shadow: 0 0 24px 8px rgba(255, 200, 170, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+#name.write .pen { animation: pen 1.9s cubic-bezier(.45, .1, .4, 1) .05s forwards; }
+@keyframes pen {
+  0%   { left: 6%;  top: 60%; opacity: 0; }
+  10%  { opacity: 1; }
+  30%  { top: 40%; }
+  55%  { top: 62%; }
+  80%  { top: 44%; opacity: 1; }
+  100% { left: 94%; top: 52%; opacity: 0; }
+}
+
+#flourish {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 14px;
+  color: var(--gold);
+  font-size: 11px;
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity 1.4s ease, transform 1.8s cubic-bezier(.2, .8, .2, 1);
+}
+#flourish i {
+  display: block;
+  width: min(22vw, 110px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232, 194, 122, 0.9));
+}
+#flourish i:last-child { transform: scaleX(-1); }
+#flourish b { font-weight: 400; text-shadow: 0 0 8px rgba(232, 194, 122, 0.8); }
+
+#msg {
+  margin: 0;
+  max-width: 22em;
+  font: italic 500 clamp(20px, 5.6vw, 28px)/1.35 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 0.02em;
+  color: var(--champagne);
+  text-shadow: 0 0 16px rgba(255, 150, 170, 0.45), 0 1px 8px rgba(50, 0, 15, 0.6);
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(3px);
+  transition: opacity 2s ease, transform 2s ease, filter 2s ease;
+}
+#final.msg #msg { opacity: 1; transform: none; filter: none; }
+#final.msg #flourish { opacity: 1; transform: none; }
+
+/* ---------- replay ---------- */
+#replay {
+  position: absolute;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  width: 46px; height: 46px;
+  margin-left: -23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 194, 122, 0.45);
+  background: rgba(40, 2, 14, 0.25);
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  color: var(--champagne);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 1.2s ease, transform 1.2s ease, visibility 0s linear 1.2s;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0;
+}
+#replay.show { opacity: 0.8; visibility: visible; transform: none; transition: opacity 1.2s ease, transform 1.2s ease; }
+#replay:active { transform: scale(0.94); }
+#replay:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.intro #veil { transition-duration: 1.2s; }
+  #hint.show { animation: none; }
+  #name.write .l { animation-name: inkSoft; animation-duration: 1.2s; animation-delay: calc(var(--i) * 60ms); }
+  #name.write .pen { animation: none; }
+  #name.done { animation: none; }
+  #msg { transform: none; filter: none; }
+}
+@keyframes inkSoft {
+  from { opacity: 0; -webkit-mask-position: 0 0; mask-position: 0 0; }
+  to   { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
